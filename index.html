@@ -306,6 +306,16 @@
     display:block;
     transition:transform .35s ease;
   }
+  .thumb .cover-img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;
+    opacity:1;transition:opacity .45s ease,transform .35s ease;
+  }
+  .thumb .cover-img.out{opacity:0;pointer-events:none}
+  .thumb .slide-img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;
+    opacity:0;transition:opacity .35s ease;pointer-events:none;
+  }
+  .thumb .slide-img.on{opacity:1}
   .card:hover .thumb img,.card:hover .thumb video{
     transform:scale(1.03);
   }
@@ -1242,7 +1252,7 @@ Animating a fighting game character.
     }
     if (!cur) return;
 
-    var m = line.match(/^(image|tags|link|cat|media)\s*:\s*(.*)$/i);
+    var m = line.match(/^(cover|image|tags|link|cat|media)\s*:\s*(.*)$/i);
     if (m){
       var clave = m[1].toLowerCase(), valor = m[2].trim();
       /* `media` se puede repetir: son los videos e imagenes extra */
@@ -1871,15 +1881,26 @@ Animating a fighting game character.
 
     if (medios.length){
       montarMedia(thumb, medios[0], p.title, true);
-      /* si hay mas de uno, se avisa en la portada */
       if (medios.length > 1){
         var cuenta = document.createElement('span');
         cuenta.className = 'cuenta';
         cuenta.textContent = medios.length;
         thumb.appendChild(cuenta);
       }
-    } else {
+    } else if (!p.cover) {
       thumb.textContent = '16:9 image';
+    }
+
+    /* Dedicated cover image (shown only on card thumbnail, never in detail gallery) */
+    var coverImg = null;
+    if (p.cover){
+      coverImg = document.createElement('img');
+      coverImg.className = 'cover-img';
+      coverImg.src = p.cover;
+      coverImg.alt = p.title || '';
+      coverImg.loading = 'lazy';
+      coverImg.decoding = 'async';
+      thumb.appendChild(coverImg);
     }
     card.appendChild(thumb);
 
@@ -1923,19 +1944,23 @@ Animating a fighting game character.
     }
 
     card.addEventListener('click', function(e){
-      if (retenido){ retenido = false; e.preventDefault(); e.stopImmediatePropagation(); return; }   // fue una pulsacion larga: no abre
+      if (retenido){ retenido = false; e.preventDefault(); e.stopImmediatePropagation(); return; }
       abrirDetalle(p);
     });
 
-    /* La portada de video es un cuadro fijo; solo se reproduce con el cursor (o el foco) encima */
+    /* Hover preview: if cover exists, hold 1s then fade into video or image slideshow */
+    var primerVideo = medios.find ? medios.find(esVideo) : (medios.filter(esVideo)[0] || '');
+    var soloImgs = medios.filter(function(s){ return !esVideo(s); });
+    var coverTimer = null, slideTimer = null, slideEl = null, slideIdx = 0;
+
     function videoDe(){ return thumb.querySelector('video'); }
-    function reproducir(){
+    function iniciarVideo(src){
       var v = videoDe();
-      if (!v && thumb.dataset.videoSrc){
+      if (!v && src){
         v = document.createElement('video');
         v.muted = v.loop = v.playsInline = true;
-        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .2s';
-        v.src = thumb.dataset.videoSrc;
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .3s';
+        v.src = src;
         v.addEventListener('playing', function(){ v.style.opacity = '1'; }, { once:true });
         thumb.appendChild(v);
       }
@@ -1943,10 +1968,52 @@ Animating a fighting game character.
       if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src + '#t=0.5';
       var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
     }
+    function iniciarSlideshow(){
+      if (!soloImgs.length) return;
+      if (!slideEl){
+        slideEl = document.createElement('img');
+        slideEl.className = 'slide-img';
+        thumb.appendChild(slideEl);
+      }
+      slideIdx = 0;
+      slideEl.src = soloImgs[0];
+      slideEl.classList.add('on');
+      if (soloImgs.length > 1){
+        slideTimer = setInterval(function(){
+          slideIdx = (slideIdx + 1) % soloImgs.length;
+          slideEl.src = soloImgs[slideIdx];
+        }, 1400);
+      }
+    }
+    function reproducir(){
+      clearTimeout(coverTimer);
+      clearInterval(slideTimer);
+      if (coverImg){
+        coverTimer = setTimeout(function(){
+          if (primerVideo){
+            iniciarVideo(primerVideo);
+            coverImg.classList.add('out');
+          } else if (soloImgs.length){
+            iniciarSlideshow();
+            coverImg.classList.add('out');
+          }
+        }, 1000);
+      } else if (thumb.dataset.videoSrc || videoDe()){
+        iniciarVideo(thumb.dataset.videoSrc);
+      } else if (soloImgs.length > 1){
+        coverTimer = setTimeout(iniciarSlideshow, 1000);
+      }
+    }
     function detener(){
-      var v = videoDe(); if (!v) return;
-      v.pause();
-      try { if (v.readyState > 0) v.currentTime = 0.5; } catch(e){}
+      clearTimeout(coverTimer);
+      clearInterval(slideTimer);
+      if (coverImg) coverImg.classList.remove('out');
+      if (slideEl) slideEl.classList.remove('on');
+      var v = videoDe();
+      if (v){
+        v.pause();
+        try { if (v.readyState > 0) v.currentTime = 0.5; } catch(e){}
+      }
     }
     var retenido = false, espera = null;
     card.addEventListener('touchstart', function(){
