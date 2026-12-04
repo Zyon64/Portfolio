@@ -565,7 +565,7 @@
         if (portada){
           if (isVideo(portada.src) && !portada.file){
             var bname = portada.src.split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
-            mini.src = 'thumbs/' + bname + '.jpg';
+            mini.src = 'thumbs/' + bname + '.jpg'; mini.onerror = function(){ this.style.opacity = '0'; };
             if (dirHandle) localPreview('thumbs/' + bname + '.jpg', mini);
           } else {
             var src = previewSrc(portada);
@@ -816,7 +816,7 @@
       vis.className = 'vis';
       if (esV && !m.file){
         var bnameG = m.src.split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
-        vis.src = 'thumbs/' + bnameG + '.jpg';
+        vis.src = 'thumbs/' + bnameG + '.jpg'; vis.onerror = function(){ this.style.opacity = '0'; };
         if (dirHandle) localPreview('thumbs/' + bnameG + '.jpg', vis);
       } else {
         var src = previewSrc(m);
@@ -1602,6 +1602,30 @@
   if (!hasFS){
     note('Para la mejor experiencia abrí este editor con <b>Chrome</b> o <b>Edge</b>: ' +
          'ahí guarda directo en la carpeta, sin descargar nada.');
+  }
+
+  function capturarThumb(file){
+    return new Promise(function(res){
+      var v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      var u = URL.createObjectURL(file);
+      var done = function(blob){ URL.revokeObjectURL(u); res(blob || null); };
+      var timer = setTimeout(function(){ done(null); }, 4000);
+      v.addEventListener('seeked', function(){
+        clearTimeout(timer);
+        try{
+          var w = 640, h = Math.round((v.videoHeight || 360) * (640 / (v.videoWidth || 640)));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(v, 0, 0, w, h);
+          cv.toBlob(done, 'image/jpeg', 0.82);
+        } catch(e){ done(null); }
+      }, { once:true });
+      v.addEventListener('loadeddata', function(){
+        try { v.currentTime = Math.min(0.5, (v.duration || 1) * 0.25); } catch(e){ done(null); }
+      }, { once:true });
+      v.addEventListener('error', function(){ clearTimeout(timer); done(null); }, { once:true });
+      v.src = u;
+    });
   }
 
   /* ---------- Dedicated Cover Image ---------- */

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1771,6 +1771,7 @@ Animating a fighting game character.
       cont.dataset.videoSrc = src;
       media = document.createElement('img');
       media.src = thumbDe(src);
+      media.onerror = function(){ this.style.display = 'none'; };
       media.alt = alt || '';
       media.loading = 'lazy';
       media.decoding = 'async';
@@ -1936,6 +1937,7 @@ Animating a fighting game character.
           miV.decoding = 'async';
           miV.alt = '';
           miV.src = thumbDe(src);
+          miV.onerror = function(){ this.style.display = 'none'; };
           item.appendChild(miV);
           var playBadge = document.createElement('span');
           playBadge.className = 'mini-vid';
