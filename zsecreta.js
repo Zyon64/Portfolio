@@ -34,7 +34,7 @@
     '  pointer-events:none;will-change:transform,opacity;filter:drop-shadow(0 0 4px rgba(61,220,132,.5))}' +
     '.z-estela svg{display:block}' +
     '.z-pie{position:absolute;right:20px;top:50%;margin-top:-14px;width:28px;height:28px;padding:0;border:0;' +
-    '  background:transparent;opacity:.55;z-index:6;-webkit-tap-highlight-color:transparent;' +
+    '  background:transparent;opacity:.55;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent;' +
     '  filter:drop-shadow(0 0 5px rgba(61,220,132,.6));transition:transform .15s,opacity .2s}' +
     '.z-pie.toque{transform:scale(1.35);opacity:1}' +
     /* llamar la atencion: la Z late y suelta un aro que se expande, para que la noten */
