@@ -645,6 +645,7 @@
     font-size:.8rem;
     font-family:var(--mono);
   }
+  footer .wrap{position:relative}
 
   /* ---------- Secret Stats Modal ---------- */
   .secreto{
@@ -1761,7 +1762,11 @@ Animating a fighting game character.
       /* Se saca recien cuando hay un frame PINTADO en pantalla.
          'loadeddata' y 'canplay' avisan demasiado pronto: el video
          todavia se ve negro un par de segundos. */
-      if (media.requestVideoFrameCallback){
+      if (conSello){
+        media.addEventListener('loadeddata', listo, { once:true });
+        media.addEventListener('seeked', listo, { once:true });
+        media.addEventListener('canplay', listo, { once:true });
+      } else if (media.requestVideoFrameCallback){
         media.requestVideoFrameCallback(listo);
       } else {
         media.addEventListener('playing', listo);
@@ -1772,7 +1777,7 @@ Animating a fighting game character.
 
       /* Red de seguridad: si el navegador bloquea la reproduccion
          automatica, que no gire para siempre. */
-      rendicion = setTimeout(listo, 12000);
+      rendicion = setTimeout(listo, 6000);
 
       /* Un video alojado en Releases puede no estar todavia: el
          archivo se sube despues de publicar la pagina. En vez de
@@ -1872,8 +1877,10 @@ Animating a fighting game character.
           mv.muted = true;
           mv.playsInline = true;
           mv.preload = 'metadata';
-          mv.src = src + '#t=0.5';
+          mv.dataset.src = src;
+          mv.dataset.cover = '1';
           item.appendChild(mv);
+          vigilarVideo(mv);
           var playBadge = document.createElement('span');
           playBadge.className = 'mini-vid';
           playBadge.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
