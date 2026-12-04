@@ -552,7 +552,7 @@
           if (isVideo(portada.src) && !portada.file){
             var bname = portada.src.split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
             mini.src = 'thumbs/' + bname + '.jpg';
-            if (dir) localPreview('thumbs/' + bname + '.jpg', mini);
+            if (dirHandle) localPreview('thumbs/' + bname + '.jpg', mini);
           } else {
             var src = previewSrc(portada);
             if (src) mini.src = src;
@@ -792,7 +792,7 @@
       if (esV && !m.file){
         var bnameG = m.src.split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
         vis.src = 'thumbs/' + bnameG + '.jpg';
-        if (dir) localPreview('thumbs/' + bnameG + '.jpg', vis);
+        if (dirHandle) localPreview('thumbs/' + bnameG + '.jpg', vis);
       } else {
         var src = previewSrc(m);
         if (src) vis.src = src;
@@ -903,8 +903,9 @@
   async function localPreview(ruta, el){
     if (!dirHandle) return;
     try{
-      var imgDir = await dirHandle.getDirectoryHandle('img', { create:false });
-      var fh     = await imgDir.getFileHandle(ruta.replace(/^img\//, ''));
+      var partes = ruta.split('/');
+      var subDir = await dirHandle.getDirectoryHandle(partes[0], { create:false });
+      var fh     = await subDir.getFileHandle(partes.slice(1).join('/'));
       el.src     = URL.createObjectURL(await fh.getFile());
     } catch(err){ /* no esta todavia: queda el src original */ }
   }
