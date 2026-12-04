@@ -253,6 +253,18 @@
     </div>
 
     <div class="field">
+      <label>Portada (solo miniatura, opcional)</label>
+      <div class="drop" id="cover-drop" style="padding:12px">
+        <div class="ph" id="cover-ph" style="padding:6px 0">Arrastrá o hacé click para elegir una imagen de portada (no se muestra dentro del proyecto)</div>
+        <img id="cover-img" style="display:none;max-width:100%;max-height:150px;border-radius:6px;margin:0 auto">
+      </div>
+      <div class="imgrow" id="cover-row" style="display:none">
+        <code id="cover-path" style="font-family:var(--mono);font-size:.75rem;color:var(--muted);flex:1"></code>
+        <button class="ghost danger" id="cover-clear" type="button">Quitar portada</button>
+      </div>
+      <input type="file" id="cover-picker" accept="image/*" hidden>
+    </div>
+    <div class="field">
       <label>Imágenes y videos</label>
 
       <!-- Miniaturas de todos los medios del proyecto -->
@@ -421,15 +433,16 @@
       if (!line || line.charAt(0) === '#') return;
       if (line.slice(0,2) === '=='){
         /* medios: [{src, file, destino}] — el primero es la portada */
-        cur = { title:line.slice(2).trim(), tags:'', link:'', cat:'dev', desc:'', medios:[] };
+        cur = { title:line.slice(2).trim(), tags:'', link:'', cat:'dev', desc:'', cover:null, medios:[] };
         out.push(cur);
         return;
       }
       if (!cur) return;
-      var m = line.match(/^(image|tags|link|cat|media)\s*:\s*(.*)$/i);
+      var m = line.match(/^(cover|image|tags|link|cat|media)\s*:\s*(.*)$/i);
       if (m){
         var clave = m[1].toLowerCase(), valor = m[2].trim();
-        if (clave === 'image'){ if (valor) cur.medios.unshift({ src:valor }); }
+        if (clave === 'cover'){ if (valor) cur.cover = { src:valor }; }
+        else if (clave === 'image'){ if (valor) cur.medios.unshift({ src:valor }); }
         else if (clave === 'media'){ if (valor) cur.medios.push({ src:valor }); }
         else cur[clave] = valor;
         return;
@@ -447,6 +460,7 @@
     projects.forEach(function(p){
       s += '== ' + clean(p.title) + '\n';
       /* el primero es la portada; el resto van como `media` */
+      if (p.cover && p.cover.src) s += 'cover: ' + clean(p.cover.src) + '\n';
       s += 'image: ' + clean(p.medios[0] ? p.medios[0].src : '') + '\n';
       p.medios.slice(1).forEach(function(m){
         s += 'media: ' + clean(m.src) + '\n';
@@ -544,7 +558,7 @@
         var row = document.createElement('div');
         row.className = 'item' + (i === sel ? ' sel' : '');
 
-        var portada = p.medios[0];
+        var portada = (p.cover && p.cover.src) ? p.cover : p.medios[0];
         var mini = document.createElement('img');
         mini.className = 'mini';
         mini.loading = 'lazy';
@@ -695,6 +709,16 @@
 
       var pendientes = 0;
       for (var i = 0; i < projects.length; i++){
+        var cov = projects[i].cover;
+        if (cov && cov.file){
+          var imgDirC = await dirHandle.getDirectoryHandle('img', { create:true });
+          var cname = cov.src.replace(/^img\//, '');
+          var fhC = await imgDirC.getFileHandle(cname, { create:true });
+          var wC = await fhC.createWritable();
+          await wC.write(cov.file);
+          await wC.close();
+          cov.file = null;
+        }
         var p = projects[i], t = clean(p.title), motivo = '';
         if (enWeb[t] === undefined)        motivo = 'Todavía no aparece en la página publicada';
         else if (enWeb[t] !== local[t])    motivo = 'La página publicada todavía muestra la versión anterior';
@@ -768,6 +792,7 @@
     $('f-link').value  = p.link;
     llenarSelectCat();
     $('f-cat').value = p.cat || categorias[0];
+    renderCover();
     renderGaleria();
     renderList();
   }
@@ -851,7 +876,8 @@
         p.medios.splice(destino, 0, movido);
         medioSel = destino;
         arrastrando = -1;
-        markDirty(); renderGaleria(); renderList();
+        markDirty(); renderCover();
+    renderGaleria(); renderList();
       });
 
       var pie = document.createElement('div');
@@ -863,12 +889,14 @@
       x.addEventListener('click', function(ev){
         ev.stopPropagation();
         p.medios.splice(i, 1);
-        markDirty(); renderGaleria(); renderList();
+        markDirty(); renderCover();
+    renderGaleria(); renderList();
       });
       pie.appendChild(x);
       caja.appendChild(pie);
 
-      caja.addEventListener('click', function(){ medioSel = i; renderGaleria(); });
+      caja.addEventListener('click', function(){ medioSel = i; renderCover();
+    renderGaleria(); });
       g.appendChild(caja);
     });
 
@@ -937,6 +965,7 @@
     m.file = null;                        // ya esta en la carpeta: no se copia
     m.destino = null;
     m.src = this.value;
+    renderCover();
     renderGaleria(); renderList(); markDirty();
   });
 
@@ -1081,7 +1110,8 @@
         '(' + Math.round(100 - blob.size / original * 100) + '% menos). ' +
         'Se guarda como <b>' + nombre + '</b>.';
 
-      renderGaleria(); renderList(); markDirty();
+      renderCover();
+    renderGaleria(); renderList(); markDirty();
     } catch(err){
       $('c-info').textContent = 'No se pudo comprimir: ' + err.message;
     }
@@ -1157,6 +1187,7 @@
     projects[sel].medios.push(medio);
     medioSel = projects[sel].medios.length - 1;
 
+    renderCover();
     renderGaleria();
     renderList();
     markDirty();
@@ -1187,6 +1218,7 @@
     var p = projects[sel];
     if (!p || !p.medios[medioSel]) return;
     p.medios.splice(medioSel, 1);
+    renderCover();
     renderGaleria(); renderList(); markDirty();
   });
 
@@ -1409,6 +1441,16 @@
             imagenes -> img/        videos -> subir/ (de ahi los
             manda a Releases la publicacion automatica) */
       for (var i = 0; i < projects.length; i++){
+        var cov = projects[i].cover;
+        if (cov && cov.file){
+          var imgDirC = await dirHandle.getDirectoryHandle('img', { create:true });
+          var cname = cov.src.replace(/^img\//, '');
+          var fhC = await imgDirC.getFileHandle(cname, { create:true });
+          var wC = await fhC.createWritable();
+          await wC.write(cov.file);
+          await wC.close();
+          cov.file = null;
+        }
         var medios = projects[i].medios;
         for (var j = 0; j < medios.length; j++){
           var m = medios[j];
@@ -1560,6 +1602,57 @@
     note('Para la mejor experiencia abrí este editor con <b>Chrome</b> o <b>Edge</b>: ' +
          'ahí guarda directo en la carpeta, sin descargar nada.');
   }
+
+  /* ---------- Dedicated Cover Image ---------- */
+  function renderCover(){
+    var p = projects[sel];
+    var img = $('cover-img'), ph = $('cover-ph'), row = $('cover-row'), pth = $('cover-path');
+    if (!p || !p.cover || !p.cover.src){
+      img.style.display = 'none'; img.src = '';
+      ph.style.display = 'block';
+      row.style.display = 'none';
+      return;
+    }
+    ph.style.display = 'none';
+    img.style.display = 'block';
+    row.style.display = 'flex';
+    pth.textContent = p.cover.src;
+    if (p.cover.url){ img.src = p.cover.url; }
+    else {
+      img.src = p.cover.src;
+      if (dirHandle && /^img\//.test(p.cover.src)) localPreview(p.cover.src, img);
+    }
+  }
+
+  function setCoverFile(f){
+    var p = projects[sel];
+    if (!p || !f || !/^image\//.test(f.type)) return;
+    var cleanName = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+    p.cover = { src:'img/' + cleanName, file:f, url:URL.createObjectURL(f) };
+    markDirty();
+    renderCover();
+    renderList();
+  }
+
+  $('cover-drop').addEventListener('click', function(){ $('cover-picker').click(); });
+  $('cover-picker').addEventListener('change', function(){
+    if (this.files && this.files[0]) setCoverFile(this.files[0]);
+    this.value = '';
+  });
+  $('cover-drop').addEventListener('dragover', function(e){ e.preventDefault(); this.classList.add('over'); });
+  $('cover-drop').addEventListener('dragleave', function(){ this.classList.remove('over'); });
+  $('cover-drop').addEventListener('drop', function(e){
+    e.preventDefault(); this.classList.remove('over');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) setCoverFile(e.dataTransfer.files[0]);
+  });
+  $('cover-clear').addEventListener('click', function(){
+    var p = projects[sel];
+    if (!p) return;
+    p.cover = null;
+    markDirty();
+    renderCover();
+    renderList();
+  });
 
   /* Quick search filter */
   var searchEl = $('search');
