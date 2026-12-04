@@ -1538,7 +1538,8 @@
         await ow.close();
       } catch(e){ /* si falla, el publicador lo detecta igual por los cambios */ }
 
-      note('Guardado. Publicando...');
+      note('Guardado correctamente.');
+      setTimeout(function(){ var n = $('note'); if (n && n.textContent === 'Guardado correctamente.') n.classList.add('hidden'); }, 3000);
       vigilarSubidas();
       await cargarExistentes();
       renderList();
