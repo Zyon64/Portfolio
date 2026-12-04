@@ -1054,176 +1054,47 @@ Animating a fighting game character.
 
 </script>
 
-<canvas class="fondo" id="fondo"></canvas>
-<!-- fuera de los paneles: va fijo en la esquina de arriba, por encima de la barra -->
-<button class="replay" id="replay" type="button" title="Replay intro" aria-label="Replay intro"></button>
-<canvas class="bordes" id="bordes"></canvas>
 <script>
-/* ---------------------------------------------------------
-   POP: todo lo que aparece lo hace como una burbuja que explota
-   (arranca diminuto, se pasa de tamaño y se asienta), y el texto
-   aparece caracter por caracter, en orden de lectura, con el mismo pop.
-   Expone window.popIn(el, demora) y window.textoPop(el, demora).
-   --------------------------------------------------------- */
-(function(){
-  var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function puede(){ return !quieto && !document.hidden; }
-
-  window.popIn = function(el, demora){
-    el.classList.remove('pre');
-    if (!puede() || !el.animate) return;
-    if (el.classList.contains('card')){
-      el.animate([
-        { transform:'scale(.6)', opacity:0, offset:0, easing:'cubic-bezier(.2,.9,.3,1)' },
-        { transform:'scale(1.04)', opacity:1, offset:.55, easing:'ease-out' },
-        { transform:'scale(1)', opacity:1, offset:1 }
-      ], { duration:480, delay:demora || 0, fill:'backwards' });
-      return;
-    }
-    el.animate([
-      { transform:'scale(.1)',  opacity:0, offset:0,   easing:'cubic-bezier(.2,.9,.3,1)' },
-      { transform:'scale(1.2)', opacity:1, offset:.42, easing:'cubic-bezier(.4,0,.3,1)' },
-      { transform:'scale(.95)', opacity:1, offset:.72, easing:'ease-out' },
-      { transform:'scale(1)',   opacity:1, offset:1 }
-    ], { duration:480, delay:demora || 0, fill:'backwards' });
-  };
-
-  /* Parte el texto en unidades que hacen pop: caracteres en textos cortos, palabras
-     en textos largos (cientos de animaciones por caracter se pegaban al cargar). */
-  function partir(el){
-    if (el.__chars) return el.__chars;
-    el.__orig = el.innerHTML;                       // para volver a texto normal al terminar
-    var porPalabra = el.textContent.length > 140;
-    var unidades = [];
-    var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-    var nodos = [], n;
-    while ((n = tw.nextNode())) if (n.nodeValue.trim()) nodos.push(n);
-    nodos.forEach(function(nodo){
-      var frag = document.createDocumentFragment();
-      nodo.nodeValue.split(/(\s+)/).forEach(function(parte){
-        if (!parte) return;
-        if (/^\s+$/.test(parte)){ frag.appendChild(document.createTextNode(parte)); return; }
-        var w = document.createElement('span'); w.className = 'w';
-        if (porPalabra){
-          w.className = 'w cp'; w.textContent = parte; unidades.push(w);
-        } else {
-          for (var i = 0; i < parte.length; i++){
-            var c = document.createElement('span'); c.className = 'cp'; c.textContent = parte[i];
-            w.appendChild(c); unidades.push(c);
-          }
-        }
-        frag.appendChild(w);
-      });
-      nodo.parentNode.replaceChild(frag, nodo);
-    });
-    el.__chars = unidades;
-    return unidades;
-  }
-
-  /* Solo el header (la intro que escribe mi presentacion) anima letra por letra.
-     Todo el resto del texto aparece con un fade-in rapido: barato y sin tirones. */
-  window.textoPop = function(el, demora){
-    if (!el) return;
-    el.classList.remove('pre');
-    if (!puede() || !el.animate) return;
-    el.animate([{ opacity:0 }, { opacity:1 }], { duration:260, delay:demora || 0, easing:'ease-out', fill:'backwards' });
-  };
-
-  /* Prepara (oculta) un texto para que no se vea antes de su turno */
-  function preparar(el){ if (puede()) el.classList.add('pre'); }
-
-  /* ---------- Aparicion por scroll de lo que esta fijo en el HTML ---------- */
-  var POP  = '.cat, .tools li';
-  var TXT  = 'h2, .about p, .about-sub, footer';
-  var visto = new WeakSet();
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if (!e.isIntersecting) return;
-      var el = e.target; io.unobserve(el);
-      var k = el.__k || 0;
-      if (el.matches(TXT)) window.textoPop(el, 0);
-      else window.popIn(el, k * 60);
-    });
-  }, { threshold:0.15 }) : null;
-
-  function enganchar(el){
-    if (visto.has(el) || !puede() || !io) return;
-    visto.add(el);
-    if (el.matches(TXT)) preparar(el); else el.classList.add('pre');
-    /* escalonado entre hermanos: el pop va en orden */
-    var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
-    el.__k = sib;
-    io.observe(el);
-  }
-  function barrer(raiz){
-    if (raiz.nodeType !== 1) return;
-    if (raiz.matches && raiz.matches(POP + ',' + TXT)) enganchar(raiz);
-    Array.prototype.forEach.call(raiz.querySelectorAll(POP + ',' + TXT), enganchar);
-  }
-
-  /* ---------- Barra de redes + replay: pop cuando termina la intro ---------- */
-  var TOP = '.topbar a, .topbar .copiar, .replay';
-  function popBarra(){
-    Array.prototype.forEach.call(document.querySelectorAll(TOP), function(b, i){ window.popIn(b, i * 70); });
-  }
-  function ocultarBarra(){
-    if (!puede()) return;
-    Array.prototype.forEach.call(document.querySelectorAll(TOP), function(b){ b.classList.add('pre'); });
-  }
-
-  function iniciar(){
-    ocultarBarra();
-    barrer(document.body);
-    new MutationObserver(function(ms){
-      ms.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, barrer); });
-    }).observe(document.body, { childList:true, subtree:true });
-
-    /* la intro quita la clase `intro` del body al terminar */
-    var hayIntro = document.body.classList.contains('intro');
-    if (!hayIntro) popBarra();
-    var tenia = hayIntro;
-    new MutationObserver(function(){
-      var tiene = document.body.classList.contains('intro');
-      if (tenia && !tiene){ ocultarBarra(); popBarra(); }
-      if (!tenia && tiene) ocultarBarra();
-      tenia = tiene;
-    }).observe(document.body, { attributes:true, attributeFilter:['class'] });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
-  else iniciar();
-})();
+  window.popIn = function(){};
+  window.textoPop = function(){};
 </script>
 
-<!-- Redes: siempre arriba y centradas. Agregá acá ArtStation, itch.io, LinkedIn -->
 <nav class="topbar">
-  <a style="--brand:#13AFF0" href="https://www.artstation.com/mxd64" target="_blank" rel="noopener">ArtStation</a>
-  <a style="--brand:#E6EDF3" href="https://github.com/Zyon64" target="_blank" rel="noopener">GitHub</a>
-  <!-- Discord no tiene link de perfil publico: se copia el usuario -->
-  <button style="--brand:#5865F2" class="copiar" data-copiar="mxd64" type="button">Discord</button>
-  <a style="--brand:#2AABEE" href="https://t.me/Zyon64" target="_blank" rel="noopener">Telegram</a>
-  <a style="--brand:#FF4500" href="https://www.reddit.com/user/PsychologicalAide531/" target="_blank" rel="noopener">Reddit</a>
-  <a style="--brand:#28A8EA" href="mailto:mxd64@outlook.com">Email</a>
+  <div class="topbar-inner">
+    <a class="brand" href="#">Zyon64<span class="dot">.</span></a>
+    <div class="nav-links">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="https://www.artstation.com/mxd64" target="_blank" rel="noopener">ArtStation</a>
+      <a href="https://github.com/Zyon64" target="_blank" rel="noopener">GitHub</a>
+      <button class="copiar" data-copiar="mxd64" type="button">Discord</button>
+      <a href="https://t.me/Zyon64" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://www.reddit.com/user/PsychologicalAide531/" target="_blank" rel="noopener">Reddit</a>
+      <a href="mailto:mxd64@outlook.com">Email</a>
+    </div>
+  </div>
 </nav>
 
 <header>
   <div class="wrap">
-    <p class="prompt"><span class="t">whoami</span><span class="caret"></span></p>
-    <h1><span class="t">Zyon64</span><span class="dot">.</span></h1>
-    <p class="role"><span class="t">Game Developer</span></p>
-    <p class="tagline"><span class="t">I make games, prototypes and Android apps — handling the code and the art myself.</span></p>
-    <ul class="disciplines">
-      <li>3D Modeling</li>
-      <li>Animation</li>
-      <li>Pixel Art</li>
-      <li>Gameplay Programming</li>
-    </ul>
+    <div class="hero-row">
+      <div class="hero-main">
+        <p class="role">Game Developer</p>
+        <h1>Zyon64<span class="dot">.</span></h1>
+        <p class="tagline">I make games, prototypes and Android apps — handling the code and the art myself.</p>
+      </div>
+      <ul class="disciplines">
+        <li>3D Modeling</li>
+        <li>Animation</li>
+        <li>Pixel Art</li>
+        <li>Gameplay Programming</li>
+      </ul>
+    </div>
   </div>
 </header>
 
-<section>
+<section id="work">
   <div class="wrap">
-    <h2>Projects</h2>
     <div class="cats" id="cats"></div>
     <h3 class="cat-title" id="cat-title"></h3>
     <p class="cat-hint" id="cat-hint" hidden></p>
@@ -1231,42 +1102,46 @@ Animating a fighting game character.
   </div>
 </section>
 
-<section class="about">
+<section class="about" id="about">
   <div class="wrap">
     <h2>About</h2>
-    <p>
-      Ten years making games, and doing most of what a game needs along the
-      way: <strong>pixel art</strong>, 2D and 3D <strong>animation</strong>,
-      modeling, rigging, UVs, texturing and <strong>shader work</strong> —
-      plus the gameplay code that ties it all together.
-    </p>
-    <p>
-      On a team I try to be the person others actually enjoy working with:
-      friendly, easy to talk to, and straight with people. I take ownership
-      of what I build, and I deliver on time.
-    </p>
-
-    <h3 class="about-sub">Tools</h3>
-    <ul class="tools">
-      <li>Unity</li>
-      <li>Godot</li>
-      <li>Blender</li>
-      <li>Visual Studio</li>
-      <li>Aseprite</li>
-      <li>Animate CC</li>
-      <li>Krita</li>
-      <li>Clip Studio Paint</li>
-    </ul>
+    <div class="about-grid">
+      <div>
+        <p>
+          Ten years making games, and doing most of what a game needs along the
+          way: <strong>pixel art</strong>, 2D and 3D <strong>animation</strong>,
+          modeling, rigging, UVs, texturing and <strong>shader work</strong> —
+          plus the gameplay code that ties it all together.
+        </p>
+        <p>
+          On a team I try to be the person others actually enjoy working with:
+          friendly, easy to talk to, and straight with people. I take ownership
+          of what I build, and I deliver on time.
+        </p>
+      </div>
+      <div>
+        <h3 class="about-sub">Tools</h3>
+        <ul class="tools">
+          <li>Unity</li>
+          <li>Godot</li>
+          <li>Blender</li>
+          <li>Visual Studio</li>
+          <li>Aseprite</li>
+          <li>Animate CC</li>
+          <li>Krita</li>
+          <li>Clip Studio Paint</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- Panel de detalle de un proyecto. Vive dentro de la misma pagina,
-     asi la barra de redes de arriba nunca se recarga. -->
 <div class="detalle" id="detalle" hidden>
-  <canvas class="fondo"></canvas>
-  <canvas class="bordes"></canvas>
   <div class="detalle-caja wrap">
-    <button class="volver" id="volver" type="button">Back</button><button class="copiar-link" id="copiar-link" type="button">Copy link</button>
+    <div class="detalle-actions">
+      <button class="volver" id="volver" type="button">Back</button>
+      <button class="copiar-link" id="copiar-link" type="button">Copy link</button>
+    </div>
     <h2 class="detalle-titulo" id="detalle-titulo"></h2>
     <div class="tags detalle-tags" id="detalle-tags"></div>
     <p class="detalle-desc" id="detalle-desc"></p>
@@ -1275,9 +1150,6 @@ Animating a fighting game character.
   </div>
 </div>
 
-
-<!-- Ventana secreta de estadisticas. Se abre escribiendo "zyon" o
-     entrando con #zyon al final de la URL. -->
 <div class="secreto" id="secreto" hidden>
   <div class="secreto-caja">
     <div class="secreto-cab">
@@ -1294,115 +1166,11 @@ Animating a fighting game character.
 </footer>
 
 <script>
-/* ---------------------------------------------------------
-   Botones que copian un dato al portapapeles (Discord, que no
-   tiene link de perfil publico).
-   --------------------------------------------------------- */
-/* Click en un boton: se estira y se aplasta arriba/abajo como una burbuja
-   al limite, explota (se agranda y se disuelve con blur) y RECIEN ahi
-   ocurre lo que hace el boton; despues reaparece rebotando. Sin pixeles. */
-(function(){
-  var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (quieto) return;
-
-  /* Todos los botones de la pagina. Los de categoria los crea el JS
-     mas tarde, asi que se escucha por delegacion. */
-  window.BOTONES = 'a[href], button, .card, [role="button"], .cat';
-
-  var ocupado = new WeakSet();
-
-  document.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest(window.BOTONES);
-    if (!b || !b.animate) return;
-    if (b.closest('.vc-bar, .z-pie, .jg')) return;   // controles de video y la Z secreta responden al instante
-    if (b.__sigue){ b.__sigue = false; return; }   // el click re-lanzado pasa tal cual
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (ocupado.has(b)) return;
-    ocupado.add(b);
-
-    // los elementos grandes (tarjetas) deforman menos, si no tapan toda la pantalla
-    var an = b.getBoundingClientRect().width;
-    var m  = an > 260 ? 0.22 : 1;
-    var S  = function(x, y){ return 'scale(' + (1 + (x - 1) * m) + ',' + (1 + (y - 1) * m) + ')'; };
-    var pop = b.animate([
-      { transform:S(1,1),       opacity:1, filter:'blur(0px)', offset:0,   easing:'cubic-bezier(.3,0,.2,1)' },
-      { transform:S(.72,1.55),  opacity:1, filter:'blur(0px)', offset:.26, easing:'cubic-bezier(.4,0,.3,1)' },
-      { transform:S(1.32,.58),  opacity:1, filter:'blur(0px)', offset:.48, easing:'cubic-bezier(.4,0,.3,1)' },
-      { transform:S(.82,1.72),  opacity:1, filter:'blur(1px)', offset:.68, easing:'cubic-bezier(.5,0,.8,.4)' },
-      { transform:S(1.9,2.2),   opacity:.85, filter:'blur(3px)', offset:.86 },
-      { transform:S(2.5,2.9),   opacity:0, filter:'blur(10px)', offset:1 }
-    ], { duration:380, fill:'forwards' });
-
-    pop.finished.then(function(){
-      /* ahora si: lo que hacia el boton */
-      b.__sigue = true;
-      b.click();
-      b.__sigue = false;
-
-      var vuelve = b.animate([
-        { transform:S(.55,.55), opacity:0, filter:'blur(6px)' },
-        { transform:S(1.08,.94), opacity:1, filter:'blur(0px)', offset:.6 },
-        { transform:'scale(1)', opacity:1, filter:'blur(0px)' }
-      ], { duration:340, easing:'cubic-bezier(.2,.9,.3,1.2)' });
-      pop.cancel();
-      return vuelve.finished;
-    }).catch(function(){}).then(function(){ ocupado.delete(b); });
-  }, true);
-
-  /* Burbuja de hover controlada por JS: la oscilacion depende solo del TIEMPO y su
-     amplitud sube/baja suave segun haya hover o no. Asi entrar, salir y volver a
-     entrar rapido (incluso entre botones distintos) nunca corta ni reinicia nada:
-     la forma es siempre continua. */
-  var BURBUJAS = '.topbar a, .card, .topbar .copiar, .cat, .replay, .volver, .copiar-link, .detalle-link, .s-btn';
-  var est = new Map(), corre = false;
-  function lazo(now){
-    var t = now / 1000;
-    est.forEach(function(s, el){
-      var obj = s.hover ? 1 : 0;
-      s.a += (obj - s.a) * (obj ? 0.12 : 0.06);          // sube rapido, se asienta despacio
-      if (!s.hover && s.a < 0.004){
-        el.style.transform = ''; el.style.translate = ''; el.style.rotate = '';
-        est.delete(el); return;
-      }
-      if (ocupado.has(el)) return;                        // el pop del click manda
-      var k = s.a * s.k, u = t + s.fase;
-      var sx = 1 + k * (0.055 * Math.sin(u * 2.2) + 0.03 * Math.sin(u * 3.3 + 1));
-      var sy = 1 + k * (-0.055 * Math.sin(u * 2.2) + 0.03 * Math.sin(u * 2.7 + 2));
-      el.style.transform = 'scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-      el.style.translate = (1.6 * k * Math.sin(u * 1.7)).toFixed(2) + 'px ' + (2 * k * Math.sin(u * 1.3 + 1)).toFixed(2) + 'px';
-      el.style.rotate = (0.8 * k * Math.sin(u * 1.5)).toFixed(3) + 'deg';
-    });
-    if (est.size) requestAnimationFrame(lazo); else corre = false;
-  }
-  function arrancarLazo(){ if (!corre){ corre = true; requestAnimationFrame(lazo); } }
-
-  document.addEventListener('mouseover', function(e){
-    var b = e.target.closest && e.target.closest(BURBUJAS);
-    if (!b) return;
-    var s = est.get(b);
-    if (!s){ s = { a:0, hover:true, fase:Math.random() * 6.28, k:b.classList.contains('card') ? 0.25 : 1 }; est.set(b, s); }
-    s.hover = true;
-    arrancarLazo();
-  });
-  document.addEventListener('mouseout', function(e){
-    var b = e.target.closest && e.target.closest(BURBUJAS);
-    if (!b) return;
-    if (e.relatedTarget && b.contains(e.relatedTarget)) return;
-    var s = est.get(b);
-    if (s) s.hover = false;
-  });
-})();
-</script>
-
-<script>
 (function(){
   Array.prototype.forEach.call(document.querySelectorAll('.copiar'), function(b){
     var etiqueta = b.textContent;
-
     b.addEventListener('click', function(){
       var texto = b.getAttribute('data-copiar');
-
       var avisar = function(ok){
         b.textContent = ok ? ('Copied: ' + texto) : texto;
         b.classList.add('ok');
@@ -1411,11 +1179,10 @@ Animating a fighting game character.
           b.classList.remove('ok');
         }, 1800);
       };
-
       if (navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(texto).then(
           function(){ avisar(true); },
-          function(){ avisar(false); }         // sin permiso: al menos lo muestra
+          function(){ avisar(false); }
         );
       } else {
         avisar(false);
@@ -1424,98 +1191,6 @@ Animating a fighting game character.
   });
 })();
 </script>
-
-<script>
-/* ---------------------------------------------------------
-   Intro: escribe el encabezado letra por letra, como en una
-   consola. Corre sola la primera visita; despues, a pedido
-   con el boton "replay intro".
-   --------------------------------------------------------- */
-(function(){
-  var caret  = document.querySelector('.caret');
-  var replay = document.getElementById('replay');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* Que se escribe, en orden, y a que velocidad (ms por letra) */
-  var steps = [
-    { el:document.querySelector('.prompt  .t'), speed:60, pause:320 },
-    { el:document.querySelector('h1       .t'), speed:85, pause:260 },
-    { el:document.querySelector('.role    .t'), speed:42, pause:220 },
-    { el:document.querySelector('.tagline .t'), speed:13, pause:120 }
-  ].filter(function(s){ return s.el; });
-
-  /* Guardar el texto original antes de tocar nada */
-  steps.forEach(function(s){ s.text = s.el.textContent; });
-
-  var running   = false;
-  var cancelado = false;
-
-  function typeOne(step){
-    return new Promise(function(done){
-      step.el.textContent = '';
-      if (caret) step.el.parentNode.insertBefore(caret, step.el.nextSibling);
-
-      var i = 0;
-      (function tick(){
-        /* si se cancelo, se completa de golpe y sigue */
-        if (cancelado){ step.el.textContent = step.text; done(); return; }
-
-        var ch = document.createElement('span');
-        ch.textContent = step.text[i++];
-        ch.style.cssText = 'display:inline-block;white-space:pre';
-        step.el.appendChild(ch);
-        if (ch.animate) ch.animate([
-          { transform:'scale(.2)',  opacity:0, filter:'blur(5px)', offset:0, easing:'cubic-bezier(.2,.9,.3,1)' },
-          { transform:'scale(1.4)', opacity:1, filter:'blur(0px)', offset:.5, easing:'ease-out' },
-          { transform:'scale(1)',   opacity:1, filter:'blur(0px)', offset:1 }
-        ], { duration:300 });
-        if (i < step.text.length) setTimeout(tick, step.speed);
-        else setTimeout(done, step.pause);
-      })();
-    });
-  }
-
-  /* En una pestaña de fondo los timers se estrangulan a 1 por segundo:
-     la intro tardaria minutos y la pagina quedaria a medio mostrar. */
-  document.addEventListener('visibilitychange', function(){
-    if (document.hidden && running) cancelado = true;
-  });
-
-  function play(){
-    if (running) return;
-    running   = true;
-    cancelado = document.hidden;      // arranca ya terminada si no se ve
-    document.body.classList.add('intro');
-
-    /* vaciar todo antes de arrancar, para que no se vea el texto final */
-    steps.forEach(function(s){ s.el.textContent = ''; });
-
-    var chain = Promise.resolve();
-    steps.forEach(function(s){
-      chain = chain.then(function(){ return typeOne(s); });
-    });
-
-    chain.then(function(){
-      document.body.classList.remove('intro');
-      /* el cursor vuelve a su lugar, al lado del prompt */
-      var p = document.querySelector('.prompt');
-      if (caret && p) p.appendChild(caret);
-      running = false;
-    });
-  }
-
-  if (replay) replay.addEventListener('click', play);
-
-  /* Primera visita: se reproduce sola. Despues no molesta mas. */
-  var visto = false;
-  try { visto = localStorage.getItem('introSeen') === '1'; } catch(e){}
-  if (!visto && !reduce){
-    play();
-    try { localStorage.setItem('introSeen', '1'); } catch(e){}
-  }
-})();
-</script>
-
 <script>
 /* ---------------------------------------------------------
    Lee el bloque de texto de arriba y arma las tarjetas.
@@ -2174,6 +1849,45 @@ Animating a fighting game character.
     }
     card.appendChild(thumb);
 
+    /* Mini-previews strip: show up to 4 additional media items */
+    if (medios.length > 1){
+      var strip = document.createElement('div');
+      strip.className = 'mini-strip';
+      var extras = medios.slice(1, 5);
+      var restantes = medios.length - 5;
+      extras.forEach(function(src, idx){
+        var item = document.createElement('div');
+        item.className = 'mini-item';
+        if (esVideo(src)){
+          var mv = document.createElement('video');
+          mv.muted = true;
+          mv.playsInline = true;
+          mv.preload = 'metadata';
+          mv.src = src + '#t=0.5';
+          item.appendChild(mv);
+          var playBadge = document.createElement('span');
+          playBadge.className = 'mini-vid';
+          playBadge.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
+          item.appendChild(playBadge);
+        } else {
+          var mi = document.createElement('img');
+          mi.loading = 'lazy';
+          mi.decoding = 'async';
+          mi.alt = '';
+          mi.src = src;
+          item.appendChild(mi);
+        }
+        if (idx === 3 && restantes > 0){
+          var more = document.createElement('span');
+          more.className = 'mini-more';
+          more.textContent = '+' + restantes;
+          item.appendChild(more);
+        }
+        strip.appendChild(item);
+      });
+      card.appendChild(strip);
+    }
+
     card.addEventListener('click', function(e){
       if (retenido){ retenido = false; e.preventDefault(); e.stopImmediatePropagation(); return; }   // fue una pulsacion larga: no abre
       abrirDetalle(p);
@@ -2435,18 +2149,6 @@ Animating a fighting game character.
   window.addEventListener("resize", medir);
 })();
 </script>
-<script>
-window.VIDRIO = {
-  sel:'.topbar a, .topbar .copiar, .cat',   // refraccion solo aqui: categorias y la barra de redes
-  panel:'.topbar'
-};
-</script>
-<script src="fondo.js"></script>
-<script src="bordes.js"></script>
-<script src="musica.js"></script>
-<script src="rastro.js"></script>
 <script src="zsecreta.js"></script>
-<script src="vidrio.js"></script>
-<script src="onda.js"></script>
 </body>
 </html>
