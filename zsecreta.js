@@ -143,9 +143,9 @@
       }
     });
   }
-  // La puerta inferior existe siempre: la Z flotante puede apuntar hacia ella antes del primer desbloqueo.
+  // Keep the Z anchored in the footer only (no floating Z across the screen)
   crearZPie();
-  if (MOVIL) return;
+  return;
 
   /* =====================  PC: Z flotante en el fondo  ===================== */
   var el = document.createElement('div');
