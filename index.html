@@ -1606,6 +1606,10 @@ Animating a fighting game character.
 
   /* --- Medios: sirve igual para la portada y para la galeria --- */
   function esVideo(src){ return /\.(mp4|webm)$/i.test(src || ''); }
+  function thumbDe(src){
+    var base = (src || '').split('?')[0].split('/').pop().replace(/\.[^.]+$/, '');
+    return 'thumbs/' + base + '.jpg';
+  }
 
   /* Todo lo que se muestra en el detalle: portada + extras, sin repetir */
   function mediosDe(p){
@@ -1735,6 +1739,22 @@ Animating a fighting game character.
 
   function montarMedia(cont, src, alt, conSello){
     var video = esVideo(src), media;
+
+    if (video && conSello){
+      cont.dataset.videoSrc = src;
+      media = document.createElement('img');
+      media.src = thumbDe(src);
+      media.alt = alt || '';
+      media.loading = 'lazy';
+      media.decoding = 'async';
+      cont.appendChild(media);
+      var selloV = document.createElement('span');
+      selloV.className = 'sello';
+      selloV.setAttribute('aria-hidden', 'true');
+      selloV.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
+      cont.appendChild(selloV);
+      return media;
+    }
 
     if (video){
       media = document.createElement('video');
@@ -1873,14 +1893,12 @@ Animating a fighting game character.
         var item = document.createElement('div');
         item.className = 'mini-item';
         if (esVideo(src)){
-          var mv = document.createElement('video');
-          mv.muted = true;
-          mv.playsInline = true;
-          mv.preload = 'metadata';
-          mv.dataset.src = src;
-          mv.dataset.cover = '1';
-          item.appendChild(mv);
-          vigilarVideo(mv);
+          var miV = document.createElement('img');
+          miV.loading = 'lazy';
+          miV.decoding = 'async';
+          miV.alt = '';
+          miV.src = thumbDe(src);
+          item.appendChild(miV);
           var playBadge = document.createElement('span');
           playBadge.className = 'mini-vid';
           playBadge.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>';
@@ -1912,7 +1930,16 @@ Animating a fighting game character.
     /* La portada de video es un cuadro fijo; solo se reproduce con el cursor (o el foco) encima */
     function videoDe(){ return thumb.querySelector('video'); }
     function reproducir(){
-      var v = videoDe(); if (!v) return;
+      var v = videoDe();
+      if (!v && thumb.dataset.videoSrc){
+        v = document.createElement('video');
+        v.muted = v.loop = v.playsInline = true;
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .2s';
+        v.src = thumb.dataset.videoSrc;
+        v.addEventListener('playing', function(){ v.style.opacity = '1'; }, { once:true });
+        thumb.appendChild(v);
+      }
+      if (!v) return;
       if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src + '#t=0.5';
       var pr = v.play(); if (pr && pr.catch) pr.catch(function(){});
     }
