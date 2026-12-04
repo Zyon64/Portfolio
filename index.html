@@ -454,10 +454,19 @@
   .detalle-caja{max-width:1100px}
 
   .detalle-actions{
-    display:flex;
+    position:sticky;
+    top:calc(var(--barra,58px) + 10px);
+    z-index:20;
+    display:inline-flex;
     align-items:center;
     gap:10px;
     margin-bottom:24px;
+    padding:6px;
+    border-radius:11px;
+    background:rgba(10,10,12,.82);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--border);
   }
   .volver,.copiar-link{
     font-family:var(--sans);
