@@ -1,0 +1,258 @@
+﻿<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Dental Studio — Estética Dental & Ortodoncia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script>
+    if (localStorage.getItem('theme_aura') === 'dark') { document.documentElement.classList.add('dark'); }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+  <!-- Top Bar -->
+  <div class="bg-teal-950 px-4 py-2 text-center text-xs font-medium text-teal-100">
+    Demo creada por Marco Moreno · <a href="../index.html" class="underline hover:text-white">← Volver al Portafolio Web</a>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-100 bg-white/90 dark:border-slate-800 dark:bg-slate-950/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <a href="#" class="text-xl font-extrabold tracking-tight text-teal-950 dark:text-white">
+        Aura<span class="text-teal-600 dark:text-teal-400">Dental</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <nav class="hidden items-center gap-7 text-sm font-semibold text-slate-600 dark:text-slate-300 md:flex">
+          <a href="#tratamientos" class="hover:text-teal-700 dark:hover:text-teal-400">Tratamientos</a>
+          <a href="#testimonios" class="hover:text-teal-700 dark:hover:text-teal-400">Resultados</a>
+          <a href="#faq" class="hover:text-teal-700 dark:hover:text-teal-400">Preguntas</a>
+          <button onclick="openBookingModal()" class="rounded-full bg-teal-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-teal-600/20 transition hover:bg-teal-700">
+            Agendar Valoración
+          </button>
+        </nav>
+        <button id="themeToggle" onclick="toggleTheme()" class="rounded-full border border-slate-300 bg-slate-100 flex h-9 w-9 items-center justify-center text-base text-slate-700 transition hover:border-teal-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/40 dark:to-slate-950">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
+      <div>
+        <span class="inline-block rounded-full bg-teal-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-800">
+          Primera consulta con escaneo 3D incluido
+        </span>
+        <h1 class="mt-5 text-4xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-5xl">
+          Diseñamos sonrisas naturales con <span class="text-teal-600">tecnología sin dolor</span>.
+        </h1>
+        <p class="mt-5 text-base leading-relaxed text-slate-600 dark:text-slate-300">
+          Especialistas en diseño de sonrisa, alineadores invisibles y blanqueamiento láser. Más de 2,400 pacientes atendidos con planes de financiamiento a medida.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <button onclick="openBookingModal()" class="rounded-full bg-teal-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-700">
+            Reservar mi cita hoy
+          </button>
+          <a href="#tratamientos" class="rounded-full border border-slate-300 dark:border-slate-700 px-7 py-3.5 text-sm font-bold text-slate-700 dark:text-slate-200 transition hover:border-teal-600 hover:text-teal-700">
+            Ver tratamientos
+          </a>
+        </div>
+        <div class="mt-8 flex items-center gap-6 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span>★ 4.9/5 en Google (380+ reseñas)</span>
+          <span>• Atención Lun–Sáb</span>
+        </div>
+      </div>
+
+      <!-- Visual Card -->
+      <div class="relative rounded-3xl bg-teal-900 p-8 text-white shadow-2xl">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-white/10 p-5 backdrop-blur">
+            <p class="text-3xl font-extrabold text-teal-300">2,400+</p>
+            <p class="mt-1 text-xs text-teal-100">Sonrisas diseñadas</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 p-5 backdrop-blur">
+            <p class="text-3xl font-extrabold text-teal-300">45 min</p>
+            <p class="mt-1 text-xs text-teal-100">Blanqueamiento LED</p>
+          </div>
+          <div class="col-span-2 rounded-2xl bg-white p-6 text-slate-900">
+            <p class="text-xs font-bold uppercase tracking-wider text-teal-600">Promoción del mes</p>
+            <h3 class="mt-1 text-lg font-extrabold">Evaluación Digital 3D + Limpieza Ultrasónica</h3>
+            <p class="mt-2 text-sm text-slate-600">Agenda en menos de 1 minuto y recibe confirmación inmediata por WhatsApp.</p>
+            <button onclick="openBookingModal()" class="mt-4 w-full rounded-xl bg-teal-950 py-3 text-sm font-bold text-white transition hover:bg-teal-800">
+              Solicitar cupo disponible →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Treatments -->
+  <section id="tratamientos" class="mx-auto max-w-6xl px-6 py-20">
+    <div class="text-center">
+      <p class="text-xs font-bold uppercase tracking-widest text-teal-600">Especialidades</p>
+      <h2 class="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">Tratamientos pensados para ti</h2>
+    </div>
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-7 transition hover:border-teal-400 hover:shadow-lg">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-xl font-bold text-teal-700">01</div>
+        <h3 class="mt-5 text-xl font-bold text-slate-900 dark:text-white">Alineadores Invisibles</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Ortodoncia removible y transparente con simulación 3D del resultado final desde el primer día.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-7 transition hover:border-teal-400 hover:shadow-lg">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-xl font-bold text-teal-700">02</div>
+        <h3 class="mt-5 text-xl font-bold text-slate-900 dark:text-white">Diseño de Sonrisa</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Carillas ultrafinas de porcelana o resina de alta estética sin desgaste innecesario.</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 p-7 transition hover:border-teal-400 hover:shadow-lg">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-100 text-xl font-bold text-teal-700">03</div>
+        <h3 class="mt-5 text-xl font-bold text-slate-900 dark:text-white">Blanqueamiento Láser</h3>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Aclara hasta 4 tonos en una sola sesión clínica con gel desensibilizante de última generación.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonios" class="bg-slate-50 dark:bg-slate-900/50 py-20">
+    <div class="mx-auto max-w-6xl px-6">
+      <h2 class="text-center text-3xl font-extrabold text-slate-900 dark:text-white">Lo que dicen nuestros pacientes</h2>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <blockquote class="rounded-2xl bg-white dark:bg-slate-900 dark:border dark:border-slate-800 p-6 shadow-sm">
+          <p class="text-sm text-amber-500">★★★★★</p>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">"Me daba pánico ir al dentista y aquí la experiencia fue increíble. En 6 meses con alineadores mi sonrisa cambió por completo."</p>
+          <footer class="mt-4 text-xs font-bold text-slate-900 dark:text-white">— Valeria M., Paciente de Ortodoncia</footer>
+        </blockquote>
+        <blockquote class="rounded-2xl bg-white dark:bg-slate-900 dark:border dark:border-slate-800 p-6 shadow-sm">
+          <p class="text-sm text-amber-500">★★★★★</p>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">"Puntuales, instalaciones impecables y cero dolor en el blanqueamiento. Super recomendados."</p>
+          <footer class="mt-4 text-xs font-bold text-slate-900 dark:text-white">— Carlos R., Blanqueamiento LED</footer>
+        </blockquote>
+        <blockquote class="rounded-2xl bg-white dark:bg-slate-900 dark:border dark:border-slate-800 p-6 shadow-sm">
+          <p class="text-sm text-amber-500">★★★★★</p>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">"El escaneo 3D te permite ver cómo quedarás antes de empezar. Trato humano y precios transparentes."</p>
+          <footer class="mt-4 text-xs font-bold text-slate-900 dark:text-white">— Andrea S., Diseño de Sonrisa</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Accordion -->
+  <section id="faq" class="mx-auto max-w-3xl px-6 py-20">
+    <h2 class="text-center text-3xl font-extrabold text-slate-900 dark:text-white">Preguntas Frecuentes</h2>
+    <div class="mt-10 space-y-3" id="faqList">
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+        <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between px-6 py-4 text-left text-sm font-bold text-slate-900 dark:text-white">
+          <span>¿Ofrecen planes de financiamiento sin intereses?</span>
+          <span class="text-teal-600">+</span>
+        </button>
+        <div class="hidden border-t border-slate-100 dark:border-slate-800 px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
+          Sí, contamos con cuotas mensuales flexibles de 3 a 12 meses para ortodoncia invisible y diseño de sonrisa.
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+        <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between px-6 py-4 text-left text-sm font-bold text-slate-900 dark:text-white">
+          <span>¿Cuánto dura la primera cita de valoración?</span>
+          <span class="text-teal-600">+</span>
+        </button>
+        <div class="hidden border-t border-slate-100 dark:border-slate-800 px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
+          Aproximadamente 30 minutos. Incluye revisión clínica, escaneo digital 3D y presupuesto detallado sin compromiso.
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+        <button onclick="toggleFaq(this)" class="flex w-full items-center justify-between px-6 py-4 text-left text-sm font-bold text-slate-900 dark:text-white">
+          <span>¿El blanqueamiento causa sensibilidad?</span>
+          <span class="text-teal-600">+</span>
+        </button>
+        <div class="hidden border-t border-slate-100 dark:border-slate-800 px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
+          Utilizamos fórmula con nitrato de potasio y luz fría LED que minimiza la sensibilidad al máximo.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 dark:border dark:border-slate-800 p-7 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Agenda tu valoración</h3>
+        <button onclick="closeBookingModal()" class="text-xl font-bold text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <form onsubmit="submitBooking(event)" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Nombre completo</label>
+          <input required type="text" placeholder="Ej. Sofía Martínez" class="mt-1 w-full rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">WhatsApp / Teléfono</label>
+          <input required type="tel" placeholder="+58 / +34 ..." class="mt-1 w-full rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Tratamiento de interés</label>
+          <select class="mt-1 w-full rounded-xl border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white px-4 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+            <option>Alineadores Invisibles</option>
+            <option>Diseño de Sonrisa</option>
+            <option>Blanqueamiento Láser</option>
+            <option>Evaluación General</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-teal-600 py-3 text-sm font-bold text-white transition hover:bg-teal-700">
+          Confirmar solicitud de cita
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden rounded-xl bg-teal-950 px-5 py-3.5 text-sm font-semibold text-white shadow-xl">
+    ¡Solicitud enviada! Te contactaremos por WhatsApp en minutos.
+  </div>
+
+  <footer class="border-t border-slate-100 dark:border-slate-800 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    © 2026 Aura Dental Studio · Sitio demostrativo desarrollado por Marco Moreno
+  </footer>
+
+  <script>
+    function openBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function submitBooking(e) {
+      e.preventDefault();
+      closeBookingModal();
+      e.target.reset();
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+    function toggleFaq(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('span:last-child');
+      const isHidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden');
+      icon.textContent = isHidden ? '−' : '+';
+    }
+    function updateThemeBtn() {
+      const btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme_aura', isDark ? 'dark' : 'light');
+      updateThemeBtn();
+    }
+    updateThemeBtn();
+  </script>
+</body>
+</html>
