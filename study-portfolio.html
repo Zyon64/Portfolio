@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Reference — Pro Game Dev / 3D / Pixel Art Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#090a0c;
+    --surface:#111317;
+    --surface-hi:#171a21;
+    --border:rgba(255,255,255,.08);
+    --border-hi:rgba(255,255,255,.16);
+    --text:#f3f5f7;
+    --muted:#9aa2ad;
+    --dim:#636b78;
+    --accent:#3ddc84;
+    --accent-bg:rgba(61,220,132,.12);
+    --accent-bd:rgba(61,220,132,.4);
+    --study:#f5b942;
+    --study-bg:rgba(245,185,66,.1);
+    --study-bd:rgba(245,185,66,.45);
+    --sans:"Inter",system-ui,sans-serif;
+    --display:"Plus Jakarta Sans","Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+
+  /* Study Mode Annotation Badges */
+  .study-tip{
+    display:none;
+    font-family:var(--mono);font-size:.73rem;line-height:1.45;
+    color:var(--study);background:var(--study-bg);border:1px dashed var(--study-bd);
+    border-radius:8px;padding:8px 12px;margin:10px 0 14px;
+  }
+  body.study-on .study-tip{display:block}
+
+  /* Topbar */
+  .nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(9,10,12,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    max-width:1280px;margin:0 auto;padding:12px 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--text);text-decoration:none}
+  .brand span{color:var(--accent)}
+  .nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .nav a{
+    color:var(--muted);text-decoration:none;font-size:.84rem;font-weight:500;
+    padding:6px 11px;border-radius:7px;transition:color .15s,background .15s;
+  }
+  .nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .study-btn{
+    font-family:var(--mono);font-size:.74rem;font-weight:600;
+    color:var(--study);background:var(--study-bg);border:1px solid var(--study-bd);
+    border-radius:7px;padding:6px 12px;cursor:pointer;
+  }
+  body:not(.study-on) .study-btn{color:var(--muted);background:var(--surface);border-color:var(--border)}
+
+  /* Hero: Credibility + Featured Showpiece Above the Fold */
+  .hero{
+    padding:42px 0 36px;border-bottom:1px solid var(--border);
+    background:radial-gradient(ellipse 65% 110% at 12% 0%,rgba(61,220,132,.07),transparent 65%);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+  .avail{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:.72rem;color:var(--accent);
+    background:var(--accent-bg);border:1px solid var(--accent-bd);
+    border-radius:999px;padding:4px 11px;margin-bottom:14px;
+  }
+  .avail::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  h1{
+    font-family:var(--display);font-size:clamp(2.1rem,4vw,3.1rem);font-weight:800;
+    line-height:1.06;letter-spacing:-.035em;margin:0 0 12px;
+  }
+  .pitch{color:var(--muted);font-size:1rem;max-width:52ch;margin:0 0 20px}
+  .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+    font-size:.86rem;font-weight:600;padding:10px 18px;border-radius:8px;
+    border:1px solid var(--border-hi);background:var(--surface);color:var(--text);
+    transition:all .16s;cursor:pointer;
+  }
+  .btn:hover{background:var(--surface-hi);border-color:var(--accent-bd)}
+  .btn.primary{background:var(--accent);color:#06120c;border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(1.08)}
+
+  .featured-box{
+    position:relative;border-radius:14px;overflow:hidden;
+    border:1px solid var(--border-hi);background:#0d0e12;
+    aspect-ratio:16/9;cursor:pointer;
+  }
+  .featured-box img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+  .featured-box:hover img{transform:scale(1.03)}
+  .featured-cap{
+    position:absolute;left:0;right:0;bottom:0;padding:14px 16px;
+    background:linear-gradient(transparent,rgba(9,10,12,.92));
+    display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+  }
+  .featured-cap b{display:block;font-family:var(--display);font-size:.98rem}
+  .featured-cap span{font-family:var(--mono);font-size:.72rem;color:var(--accent)}
+
+  /* Section headers */
+  section{padding:44px 0}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  h2{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0;letter-spacing:-.015em}
+
+  /* Filter tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{
+    font-size:.84rem;font-weight:500;color:var(--muted);
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;padding:7px 14px;cursor:pointer;transition:all .15s;
+  }
+  .tab:hover{color:var(--text);border-color:var(--border-hi)}
+  .tab.sel{color:var(--accent);background:var(--accent-bg);border-color:var(--accent-bd);font-weight:600}
+
+  /* Pro 3-col Showcase Grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    overflow:hidden;cursor:pointer;display:flex;flex-direction:column;
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+  }
+  .card:hover{
+    transform:translateY(-3px);border-color:var(--accent-bd);
+    box-shadow:0 16px 34px -18px rgba(0,0,0,.85);
+  }
+  .thumb{position:relative;aspect-ratio:16/9;background:#07080a;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+  .card:hover .thumb img{transform:scale(1.04)}
+  .badge{
+    position:absolute;top:10px;left:10px;
+    font-family:var(--mono);font-size:.66rem;font-weight:600;text-transform:uppercase;
+    background:rgba(9,10,12,.82);color:var(--accent);border:1px solid var(--accent-bd);
+    border-radius:5px;padding:2px 8px;backdrop-filter:blur(6px);
+  }
+  .card-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{margin:0;font-family:var(--display);font-size:1.02rem;font-weight:700}
+  .role-line{font-family:var(--mono);font-size:.72rem;color:var(--accent)}
+  .card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}
+  .tags span{
+    font-family:var(--mono);font-size:.68rem;color:var(--muted);
+    background:rgba(255,255,255,.04);border:1px solid var(--border);
+    padding:2px 8px;border-radius:5px;
+  }
+
+  /* Pro References Study Directory */
+  .refs{border-top:1px solid var(--border)}
+  .ref-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ref-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:16px 18px;display:flex;flex-direction:column;gap:8px;
+  }
+  .ref-card .k{font-family:var(--mono);font-size:.68rem;color:var(--accent);text-transform:uppercase}
+  .ref-card h4{margin:0;font-family:var(--display);font-size:1rem}
+  .ref-card p{margin:0;color:var(--muted);font-size:.84rem}
+  .ref-card a{
+    margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:.76rem;
+    color:var(--text);text-decoration:none;
+  }
+  .ref-card a:hover{color:var(--accent)}
+
+  /* Case Study Modal (Breakdown) */
+  .modal{
+    position:fixed;inset:0;z-index:100;background:rgba(5,6,8,.86);backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal[hidden]{display:none}
+  .modal-box{
+    width:min(880px,100%);max-height:90vh;overflow-y:auto;
+    background:var(--surface);border:1px solid var(--border-hi);border-radius:14px;padding:24px;
+  }
+  .modal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .modal-top h3{margin:0;font-family:var(--display);font-size:1.4rem}
+  .specs{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;
+  }
+  .spec{background:#0b0c10;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  .spec small{display:block;font-family:var(--mono);font-size:.65rem;color:var(--dim);text-transform:uppercase}
+  .spec b{font-size:.86rem;color:var(--text)}
+  .modal img{width:100%;border-radius:10px;border:1px solid var(--border);margin-bottom:14px}
+  .p-block{background:#0b0c10;border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:10px}
+  .p-block h4{margin:0 0 6px;font-family:var(--mono);font-size:.76rem;color:var(--accent);text-transform:uppercase}
+  .p-block p{margin:0;color:var(--muted);font-size:.9rem}
+
+  @media (max-width:960px){
+    .hero-grid,.grid,.ref-grid,.specs{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body class="study-on">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">Zyon64<span>.</span> <small style="font-weight:500;color:var(--dim);font-size:.76rem">Study Reference</small></a>
+    <div class="nav-right">
+      <a href="#work">Selected Work</a>
+      <a href="#refs">Referencias Pro</a>
+      <button class="study-btn" id="toggle-study" type="button">Modo Estudio: ON</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="study-tip">
+      PATRÓN PRO #1 (Above the Fold — David Shaver / Bithell Games): En los primeros 3 segundos el reclutador ve tu Rol exacto, Disponibilidad, 1 frase de valor y tu mejor pieza visual destacada. Sin intros lentas ni relleno.
+    </div>
+    <div class="hero-grid">
+      <div>
+        <div class="avail">Available for Indie &amp; Studio Work</div>
+        <h1>Game Developer,<br>3D &amp; Pixel Artist<span style="color:var(--accent)">.</span></h1>
+        <p class="pitch">
+          10 years shipping games, prototypes, 3D assets, and pixel art — handling both gameplay programming (Unreal / Unity) and visual pipelines end-to-end.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#work">Ver Proyectos</a>
+          <a class="btn" href="#refs">Ver Referencias Pro</a>
+        </div>
+      </div>
+      <div class="featured-box" onclick="openCase(0)">
+        <img src="thumbs/2026-11-19-20-43-00.jpg" alt="Featured project">
+        <div class="featured-cap">
+          <div>
+            <span>FEATURED CASE STUDY · UNREAL ENGINE</span>
+            <b>Haystack: Find the Needle</b>
+          </div>
+          <span style="color:var(--text)">Ver Breakdown ↗</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Selected Work</h2>
+      <div class="tabs" id="tabs">
+        <button class="tab sel" data-cat="all">All (6)</button>
+        <button class="tab" data-cat="dev">Game Dev</button>
+        <button class="tab" data-cat="3d">3D Art</button>
+        <button class="tab" data-cat="pixel">Pixel Art</button>
+      </div>
+    </div>
+
+    <div class="study-tip">
+      PATRÓN PRO #2 (Glauber Kotaki / ArtStation / Dean Tate): Cada tarjeta muestra (1) Disciplina clara, (2) Tu contribución exacta ("Role"), (3) Stack técnico visible para filtros de reclutadores, y al hacer click abre un Breakdown técnico (Problema → Solución + Specs).
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="refs" id="refs">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Portafolios Pro Analizados (Guía de Estudio)</h2>
+    </div>
+    <div class="study-tip">
+      PATRÓN PRO #3 (Qué estudiar de cada referente): Abre estos portafolios reales y observa cómo presentan sus breakdowns, cómo evitan saturar la UI y cómo priorizan 3–6 piezas fuertes sobre 30 incompletas.
+    </div>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <span class="k">Pixel Art · Celeste / TowerFall</span>
+        <h4>Saint11 (Pedro Medeiros)</h4>
+        <p>Combina portafolio limpio con micro-tutoriales y breakdowns de color, animación y lectura de siluetas.</p>
+        <a href="https://saint11.art/" target="_blank" rel="noopener">saint11.art ↗</a>
+      </div>
+      <div class="ref-card">
+        <span class="k">Pixel Art · Duelyst / Unsighted</span>
+        <h4>Glauber Kotaki</h4>
+        <p>Galería visual muy limpia por título comercial: animation reels, spritesheets y UI sin distracciones.</p>
+        <a href="https://glauberkotaki.com/" target="_blank" rel="noopener">glauberkotaki.com ↗</a>
+      </div>
+      <div class="ref-card">
+        <span class="k">Pixel Art · Blasphemous / Dome Keeper</span>
+        <h4>Cyangmou (Thomas Feichtmeir)</h4>
+        <p>Referente en organización comercial de assets, tilesets legibles y paletas de alto contraste.</p>
+        <a href="https://cyangmou.itch.io/" target="_blank" rel="noopener">cyangmou.itch.io ↗</a>
+      </div>
+      <div class="ref-card">
+        <span class="k">Indie Game Dev · Studio Brand</span>
+        <h4>Bithell Games</h4>
+        <p>Estética oscura de alto contraste y tipografía firme: demuestra que un indie puede verse con peso AAA.</p>
+        <a href="https://www.bithellgames.com/" target="_blank" rel="noopener">bithellgames.com ↗</a>
+      </div>
+      <div class="ref-card">
+        <span class="k">Game Dev · Credit Sheet</span>
+        <h4>Dean Tate</h4>
+        <p>Estructura directa de créditos: rol exacto, motor, herramientas y enlaces directos a video por nivel.</p>
+        <a href="https://deantate.com/" target="_blank" rel="noopener">deantate.com ↗</a>
+      </div>
+      <div class="ref-card">
+        <span class="k">3D Modeler · Industry Standard</span>
+        <h4>ArtStation (Breakdowns 3D)</h4>
+        <p>Regla de oro 3D: Beauty Shot + Wireframe/Topología + Mapas PBR (Albedo/Normal/Roughness) + Polycount.</p>
+        <a href="https://www.artstation.com/" target="_blank" rel="noopener">artstation.com ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-top">
+      <h3 id="m-title"></h3>
+      <button class="btn" id="m-close" type="button">Cerrar ✕</button>
+    </div>
+    <img id="m-img" alt="">
+    <div class="specs">
+      <div class="spec"><small>My Role</small><b id="m-role"></b></div>
+      <div class="spec"><small>Engine / Tools</small><b id="m-tools"></b></div>
+      <div class="spec"><small>Technical Specs</small><b id="m-specs"></b></div>
+    </div>
+    <div class="p-block">
+      <h4>Breakdown (Problema → Solución)</h4>
+      <p id="m-break"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  var CASES = [
+    {
+      title:'Haystack: Find the Needle',
+      cat:'dev', badge:'Game Dev',
+      role:'Solo Developer · Gameplay & Lighting',
+      img:'thumbs/2026-11-19-20-43-00.jpg',
+      desc:'Unreal Engine stealth/exploration prototype built end-to-end.',
+      tags:['Unreal Engine','Blueprints','Lighting'],
+      specs:'60 FPS · Real-time Lumen · PC',
+      breakdown:'Ejemplo de cómo escribir un breakdown pro: explica el reto técnico (ej. lectura visual en entornos oscuros + sistema de interacción), qué decisión tomaste y el resultado jugable.'
+    },
+    {
+      title:'In the Darkness',
+      cat:'dev', badge:'Game Dev',
+      role:'Gameplay Programmer · Shooter Mechanics',
+      img:'thumbs/2026-09-26-15-04-07.jpg',
+      desc:'Atmospheric Unreal Engine shooter with custom weapon feel and lighting.',
+      tags:['Unreal Engine','Shooter','VFX'],
+      specs:'Unreal 5 · Custom Weapon Rig',
+      breakdown:'Muestra siempre qué hiciste exactamente tú: controller, feedback de disparo, cámara, IA o iluminación. Los reclutadores buscan tu contribución concreta.'
+    },
+    {
+      title:'MegaShooting',
+      cat:'dev', badge:'Game Dev',
+      role:'Unity Developer · 1-Month Sprint',
+      img:'thumbs/2026-09-28-08-51-30.jpg',
+      desc:'Fast-paced Unity prototype completed in 30 days from scratch.',
+      tags:['Unity','C#','Prototype'],
+      specs:'1 Month · Solo Build',
+      breakdown:'En prototipos rápidos, destaca el tiempo de entrega (1 mes) y los sistemas funcionales completados: demuestra capacidad de ejecución.'
+    },
+    {
+      title:'Chef Game — 3D Asset Pack',
+      cat:'3d', badge:'3D Art',
+      role:'3D Modeler & Texture Artist',
+      img:'thumbs/grabaci-n-2026-12-04-111316.jpg',
+      desc:'Stylized low-poly props and characters modeled and textured for real-time engine.',
+      tags:['Blender','UVs','PBR'],
+      specs:'Low-Poly · Game-Ready UVs',
+      breakdown:'Regla de oro 3D (ArtStation): además del render final, agrega 1 captura en Wireframe (topología limpia) y 1 captura del UV/Texture Sheet.'
+    },
+    {
+      title:'Calrya — Pixel Art Sprites',
+      cat:'pixel', badge:'Pixel Art',
+      role:'Lead Pixel Artist & Animator',
+      img:'thumbs/2026-11-20-23-05-46.jpg',
+      desc:'Character animations, props, and world tilesets crafted in Aseprite.',
+      tags:['Aseprite','Animation','Sprites'],
+      specs:'Pixel-Perfect · 12–24 FPS Loops',
+      breakdown:'Regla de oro Pixel Art (Glauber Kotaki / Saint11): muestra siluetas claras, animaciones en loop (idle/walk/attack) y la paleta usada.'
+    },
+    {
+      title:'Environment & Shader Study',
+      cat:'3d', badge:'3D Art',
+      role:'Technical & 3D Artist',
+      img:'thumbs/2023-06-27-16-12-07-min.jpg',
+      desc:'Real-time shading, lighting composition, and modular scene assembly.',
+      tags:['Shaders','Blender','Engine'],
+      specs:'Modular Kit · Real-Time',
+      breakdown:'Mostrar el "antes y después" (blockout → iluminado final) eleva inmediatamente la percepción de nivel senior.'
+    }
+  ];
+
+  var grid = document.getElementById('grid');
+  function render(filter){
+    grid.innerHTML = '';
+    CASES.forEach(function(c, idx){
+      if (filter !== 'all' && c.cat !== filter) return;
+      var el = document.createElement('article');
+      el.className = 'card';
+      el.onclick = function(){ openCase(idx); };
+      el.innerHTML =
+        '<div class="thumb"><img src="' + c.img + '" alt=""><span class="badge">' + c.badge + '</span></div>' +
+        '<div class="card-body">' +
+          '<span class="role-line">' + c.role + '</span>' +
+          '<h3>' + c.title + '</h3>' +
+          '<p>' + c.desc + '</p>' +
+          '<div class="tags">' + c.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+        '</div>';
+      grid.appendChild(el);
+    });
+  }
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.tab'); if (!b) return;
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('sel'); });
+    b.classList.add('sel');
+    render(b.dataset.cat);
+  });
+
+  window.openCase = function(idx){
+    var c = CASES[idx];
+    document.getElementById('m-title').textContent = c.title;
+    document.getElementById('m-img').src = c.img;
+    document.getElementById('m-role').textContent = c.role;
+    document.getElementById('m-tools').textContent = c.tags.join(' · ');
+    document.getElementById('m-specs').textContent = c.specs;
+    document.getElementById('m-break').textContent = c.breakdown;
+    document.getElementById('modal').hidden = false;
+  };
+  document.getElementById('m-close').onclick = function(){ document.getElementById('modal').hidden = true; };
+  document.getElementById('modal').onclick = function(e){ if (e.target === this) this.hidden = true; };
+
+  var studyBtn = document.getElementById('toggle-study');
+  studyBtn.onclick = function(){
+    var on = document.body.classList.toggle('study-on');
+    studyBtn.textContent = 'Modo Estudio: ' + (on ? 'ON' : 'OFF');
+  };
+
+  render('all');
+</script>
+</body>
+</html>
